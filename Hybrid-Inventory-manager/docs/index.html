@@ -1,0 +1,392 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hybrid Inventory Manager | Live C/C++ Binary Architecture Demo</title>
+  <meta name="description" content="Interactive browser runtime simulating the C binary persistence layer and C++ OOP presentation engine from Mubin Jahagirdar's Hybrid Inventory Manager." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070c17;
+      --panel: rgba(16, 25, 43, 0.84);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --text: #eef4ff;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.16), transparent 52%),
+        radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.14), transparent 50%),
+        var(--bg);
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 20px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px -24px rgba(0,0,0,0.8);
+    }
+    .header {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600;
+      color: #7dd3fc; background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px; padding: 4px 12px;
+    }
+    h1 { margin: 6px 0 4px; font-size: 24px; letter-spacing: -0.02em; }
+    p.sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9); color: var(--text);
+      padding: 9px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); color: #bae6fd; }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      color: #04111d; border-color: transparent;
+    }
+    .btn-primary:hover { filter: brightness(1.08); color: #04111d; }
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+    .col-5 { grid-column: span 5; }
+    .col-7 { grid-column: span 7; }
+    @media (max-width: 920px) { .col-5, .col-7 { grid-column: span 12; } }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); }
+    label span { display: block; margin-bottom: 5px; font-weight: 600; color: #cbd5e1; }
+    input {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(7, 12, 23, 0.85); color: var(--text);
+      padding: 10px 12px; font-size: 13px; font-family: "JetBrains Mono", monospace;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .status {
+      margin-top: 12px; border-radius: 10px; padding: 10px 12px; font-size: 12.5px;
+      border: 1px solid rgba(56, 189, 248, 0.25); background: rgba(15, 23, 42, 0.75);
+      min-height: 40px; display: flex; align-items: center;
+    }
+    .status.err { border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; background: rgba(136, 19, 55, 0.22); }
+    .status.ok { border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; background: rgba(6, 78, 59, 0.25); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .pill-active {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7;
+    }
+    .pill-del {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(251, 113, 133, 0.16); color: #fda4af;
+    }
+    .console {
+      background: #030712; border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px; padding: 14px; font-family: "JetBrains Mono", monospace;
+      font-size: 12px; color: #cbd5e1; max-height: 220px; overflow: auto; line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .hex-grid {
+      display: grid; gap: 6px; max-height: 200px; overflow: auto;
+      font-family: "JetBrains Mono", monospace; font-size: 11.5px;
+    }
+    .hex-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 8px; background: rgba(7, 12, 23, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card header">
+      <div>
+        <span class="badge">C11 Binary Persistence + C++17 Manager Simulation</span>
+        <h1>Hybrid Inventory Manager</h1>
+        <p class="sub">
+          Live interactive browser runtime mirroring <span class="mono">inventory.c</span> fixed-size 56-byte <span class="mono">Item</span> binary records, tombstone soft-deletes (<span class="mono">is_deleted</span>), and <span class="mono">std::sort</span> ID ordering.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/mubinjahagirdar/Hybrid-Inventory-manager" target="_blank" rel="noreferrer">GitHub Source</a>
+        <a class="btn btn-primary" href="https://mubin-portfolio-web.web.app/projects.html">Back to Portfolio</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card col-5">
+        <h2 style="margin:0 0 6px;font-size:17px;">C++ Presentation Layer Controls</h2>
+        <p class="sub" style="margin-bottom:14px;">Enforces exact validation rules from <span class="mono">src/InventoryManager.cpp</span></p>
+
+        <div class="form-grid">
+          <label>
+            <span>ID (positive int)</span>
+            <input id="inp-id" type="number" value="104" min="1" />
+          </label>
+          <label>
+            <span>Name (char[40])</span>
+            <input id="inp-name" type="text" maxlength="39" value="Wireless Sensors" />
+          </label>
+          <label>
+            <span>Quantity (0+)</span>
+            <input id="inp-qty" type="number" value="25" min="0" />
+          </label>
+          <label>
+            <span>Price (float)</span>
+            <input id="inp-price" type="number" step="0.01" value="499.50" min="0" />
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-add" type="button">1. Add Item</button>
+          <button class="btn" id="btn-view" type="button">2. View by ID</button>
+          <button class="btn" id="btn-update" type="button">3. Update ID</button>
+          <button class="btn" id="btn-delete" type="button" style="border-color:rgba(251,113,133,0.45);color:#fecdd3;">4. Delete ID</button>
+          <button class="btn" id="btn-reset" type="button">Reset Seed Data</button>
+        </div>
+
+        <div id="status-box" class="status">Ready. Persisting binary slots in browser localStorage.</div>
+
+        <h3 style="margin:18px 0 8px;font-size:14px;">Interactive Console Log</h3>
+        <div id="console-log" class="console"></div>
+      </section>
+
+      <section class="card col-7">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:17px;">Active Inventory (<span class="mono">list_items()</span> + <span class="mono">std::sort</span>)</h2>
+            <p class="sub" id="summary-line">0 active items â€¢ 0 bytes</p>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+            <input id="chk-tombstones" type="checkbox" style="width:auto;" checked />
+            Show <span class="mono">is_deleted = 1</span> slots in <span class="mono">inventory.dat</span> inspector
+          </label>
+        </div>
+
+        <div style="overflow:auto;border:1px solid rgba(148,163,184,0.14);border-radius:12px;margin-bottom:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name (char[40])</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Slot State</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:0 0 8px;font-size:14px;">C <span class="mono">inventory.dat</span> Struct Memory Layout Inspector (56 bytes/record)</h3>
+        <div id="hex-inspector" class="hex-grid"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hybrid_inventory_dat_v1";
+    const SEED_RECORDS = [
+      { id: 101, name: "Apples", quantity: 10, price: 25.5, is_deleted: 0 },
+      { id: 102, name: "Bananas", quantity: 20, price: 12.0, is_deleted: 1 },
+      { id: 103, name: "Oranges", quantity: 15, price: 30.0, is_deleted: 0 }
+    ];
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return SEED_RECORDS.map((x) => ({ ...x }));
+    }
+
+    let records = loadStore();
+    const consoleLines = [
+      "=== Hybrid Inventory Manager (C + C++ Hybrid Engine) ===",
+      "Loaded binary store: inventory.dat (" + records.length * 56 + " bytes)",
+      "Struct Item { int id; char name[40]; int quantity; float price; int is_deleted; }"
+    ];
+
+    function saveStore() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function appendConsole(line) {
+      consoleLines.push(line);
+      if (consoleLines.length > 30) consoleLines.shift();
+      const box = document.getElementById("console-log");
+      box.textContent = consoleLines.join("\n");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setStatus(msg, ok = true) {
+      const el = document.getElementById("status-box");
+      el.className = "status " + (ok ? "ok" : "err");
+      el.textContent = msg;
+    }
+
+    function encodeItemHex(item) {
+      const buf = new ArrayBuffer(56);
+      const view = new DataView(buf);
+      view.setInt32(0, item.id, true);
+      const nameBytes = new TextEncoder().encode((item.name || "").slice(0, 39));
+      for (let i = 0; i < nameBytes.length; i++) view.setUint8(4 + i, nameBytes[i]);
+      view.setInt32(44, item.quantity, true);
+      view.setFloat32(48, item.price, true);
+      view.setInt32(52, item.is_deleted ? 1 : 0, true);
+      const u8 = new Uint8Array(buf);
+      return Array.from(u8.slice(0, 16)).map((b) => b.toString(16).padStart(2, "0")).join(" ") + " ... [" +
+        Array.from(u8.slice(44, 56)).map((b) => b.toString(16).padStart(2, "0")).join(" ") + "]";
+    }
+
+    function render() {
+      const showTombstones = document.getElementById("chk-tombstones").checked;
+      const active = records.filter((r) => r.is_deleted === 0).sort((a, b) => a.id - b.id);
+      document.getElementById("summary-line").textContent =
+        `${active.length} active item(s) â€¢ ${records.length} total slots â€¢ ${records.length * 56} bytes in inventory.dat`;
+
+      const tbody = document.getElementById("table-body");
+      tbody.innerHTML = "";
+      if (active.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#94a3b8;text-align:center;">No active items in inventory.</td></tr>';
+      } else {
+        active.forEach((item) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="mono">${item.id}</td>
+            <td>${escapeHtml(item.name)}</td>
+            <td class="mono">${item.quantity}</td>
+            <td class="mono">${Number(item.price).toFixed(2)}</td>
+            <td><span class="pill-active">is_deleted = 0</span></td>
+          `;
+          tr.style.cursor = "pointer";
+          tr.onclick = () => {
+            document.getElementById("inp-id").value = item.id;
+            document.getElementById("inp-name").value = item.name;
+            document.getElementById("inp-qty").value = item.quantity;
+            document.getElementById("inp-price").value = Number(item.price).toFixed(2);
+          };
+          tbody.appendChild(tr);
+        });
+      }
+
+      const hexBox = document.getElementById("hex-inspector");
+      hexBox.innerHTML = "";
+      const visibleSlots = showTombstones ? records : records.filter((r) => r.is_deleted === 0);
+      visibleSlots.forEach((slot, idx) => {
+        const div = document.createElement("div");
+        div.className = "hex-row";
+        div.innerHTML = `
+          <span>offset 0x${(idx * 56).toString(16).padStart(4, "0")} â€¢ ID ${slot.id} (${escapeHtml(slot.name)})</span>
+          <span>${slot.is_deleted ? '<span class="pill-del">TOMBSTONE (1)</span>' : '<span class="pill-active">ACTIVE (0)</span>'} &nbsp; ${encodeItemHex(slot)}</span>
+        `;
+        hexBox.appendChild(div);
+      });
+
+      document.getElementById("console-log").textContent = consoleLines.join("\n");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function readInputs() {
+      const id = parseInt(document.getElementById("inp-id").value, 10);
+      const name = document.getElementById("inp-name").value.trim().slice(0, 39);
+      const quantity = parseInt(document.getElementById("inp-qty").value, 10);
+      const price = parseFloat(document.getElementById("inp-price").value);
+      return { id, name, quantity, price };
+    }
+
+    document.getElementById("btn-add").onclick = () => {
+      const { id, name, quantity, price } = readInputs();
+      if (!Number.isInteger(id) || id <= 0) return setStatus("Invalid ID. Enter a positive integer.", false);
+      if (!name) return setStatus("Name cannot be empty.", false);
+      if (!Number.isInteger(quantity) || quantity < 0) return setStatus("Invalid Quantity. Enter 0 or more.", false);
+      if (!Number.isFinite(price) || price < 0) return setStatus("Invalid Price. Enter 0 or more.", false);
+      if (records.some((r) => r.id === id && r.is_deleted === 0)) {
+        appendConsole(`add_item(${id}): FAILED - Duplicate active ID rejected.`);
+        return setStatus(`Failed to add item. ID ${id} already exists.`, false);
+      }
+      records.push({ id, name, quantity, price, is_deleted: 0 });
+      saveStore();
+      appendConsole(`add_item(${id}, "${name}", qty=${quantity}, price=${price.toFixed(2)}): OK (fwrite +56 bytes)`);
+      setStatus(`Item ${id} (${name}) appended to inventory.dat!`);
+      render();
+    };
+
+    document.getElementById("btn-view").onclick = () => {
+      const id = parseInt(document.getElementById("inp-id").value, 10);
+      const found = records.find((r) => r.id === id && r.is_deleted === 0);
+      if (!found) {
+        appendConsole(`get_item(${id}): Item not found or is_deleted == 1.`);
+        return setStatus(`Item ID ${id} not found or deleted.`, false);
+      }
+      document.getElementById("inp-name").value = found.name;
+      document.getElementById("inp-qty").value = found.quantity;
+      document.getElementById("inp-price").value = Number(found.price).toFixed(2);
+      appendConsole(`get_item(${id}): Found "${found.name}" | qty=${found.quantity} | price=${found.price.toFixed(2)}`);
+      setStatus(`Loaded item ${found.id}: ${found.name}.`);
+    };
+
+    document.getElementById("btn-update").onclick = () => {
+      const { id, name, quantity, price } = readInputs();
+      const idx = records.findIndex((r) => r.id === id && r.is_deleted === 0);
+      if (idx === -1) return setStatus(`Item ID ${id} not found or deleted.`, false);
+      if (!name || !Number.isInteger(quantity) || quantity < 0 || !Number.isFinite(price) || price < 0) {
+        return setStatus("Invalid name, quantity, or price for update.", false);
+      }
+      records[idx] = { id, name, quantity, price, is_deleted: 0 };
+      saveStore();
+      appendConsole(`update_item(${id}): fseek(0x${(idx * 56).toString(16)}) + fwrite OK.`);
+      setStatus(`Updated item ID ${id} cleanly in-place.`);
+      render();
+    };
+
+    document.getElementById("btn-delete").onclick = () => {
+      const id = parseInt(document.getElementById("inp-id").value, 10);
+      const idx = records.findIndex((r) => r.id === id && r.is_deleted === 0);
+      if (idx === -1) return setStatus(`Failed to delete ID ${id}. Does not exist or already deleted.`, false);
+      records[idx].is_deleted = 1;
+      saveStore();
+      appendConsole(`delete_item(${id}): Marked is_deleted=1 at offset 0x${(idx * 56).toString(16)}.`);
+      setStatus(`Soft-deleted item ID ${id} (is_deleted = 1).`);
+      render();
+    };
+
+    document.getElementById("btn-reset").onclick = () => {
+      records = SEED_RECORDS.map((x) => ({ ...x }));
+      saveStore();
+      appendConsole("Reset inventory.dat back to seed items (Apples, Deleted Bananas, Oranges).");
+      setStatus("Reset binary store to seed dataset.");
+      render();
+    };
+
+    document.getElementById("chk-tombstones").onchange = render;
+    render();
+  </script>
+</body>
+</html>
+
